@@ -11,7 +11,7 @@
 #include "zfp/version.h"
 #include "zfp/internal/zfp/system.h"
 #include "zfp/internal/zfp/types.h"
-
+#include <sys/time.h>
 /* macros ------------------------------------------------------------------ */
 
 /* default compression parameters */

@@ -175,60 +175,60 @@ _t1(encode_many_ints, UInt)(bitstream* restrict_ stream, uint maxbits, uint maxp
   return maxbits - bits;
 }
 
-/* compress sequence of size <= 64 unsigned integers with no rate constraint */
+/* compress sequence of unsigned integers with no rate constraint */
 static uint
-_t1(encode_few_ints_prec, UInt)(bitstream* restrict_ stream, uint maxprec, const UInt* restrict_ data, uint size)
+_t1(encode_ints_prec, UInt)(bitstream* restrict_ stream, uint maxprec, UInt* restrict_ data, uint size)
 {
   /* make a copy of bit stream to avoid aliasing */
   bitstream s = *stream;
   bitstream_offset offset = stream_wtell(&s);
   uint intprec = (uint)(CHAR_BIT * sizeof(UInt));
   uint kmin = intprec > maxprec ? intprec - maxprec : 0;
-  uint i, k, n;
+  int k = 0;
+  uint i,*num,*idx,r = 0;
+  uint64 x = 0;
+  
+  for(i = 0; i < size; i++) 
+    data[i] >>= kmin;
+  //initialize 
+  num = (uint *)malloc((size + 1)*sizeof(uint));
+  idx = (uint *)malloc((size + 1)*sizeof(uint));
+  num[0] = 0;
+  idx[0] = size;
 
-  /* encode one bit plane at a time from MSB to LSB */
-  for (k = intprec, n = 0; k-- > kmin;) {
-    /* step 1: extract bit plane #k to x */
-    uint64 x = 0;
-    for (i = 0; i < size; i++)
-      x += (uint64)((data[i] >> k) & 1u) << i;
-    /* step 2: encode first n bits of bit plane */
-    x = stream_write_bits(&s, x, n);
-    /* step 3: unary run-length encode remainder of bit plane */
-    for (; n < size && stream_write_bit(&s, !!x); x >>= 1, n++)
-      for (; n < size - 1 && !stream_write_bit(&s, x & 1u); x >>= 1, n++)
+  for(i = 0; i < size && r < intprec - kmin; i++){
+    if(data[size - i - 1] >> r){
+      for(; data[size - i - 1] >> ++r && r < intprec - kmin;)
         ;
+      k++;
+      num[k] = r;
+      idx[k] = size - i - 1;
+    }
   }
+  stream_write_bits(&s, 0, intprec - num[k] - kmin);
+  if(k)      
+  {
+    stream_write_bit(&s, 1);
+    for(i = 0;i < size - 1 && k > 0; i++) {
+      x = (uint64)(data[i]);
+      stream_write_bits(&s, x, num[k]);
+      if(x >> (num[k] - 1)) {
+        if(idx[k] == i) {
+          uint tmp = num[k];
+          stream_write_bits(&s, 0, tmp - num[--k]);
+        }//bit_group reducetion      
 
-  *stream = s;
-  return (uint)(stream_wtell(&s) - offset);
-}
-
-/* compress sequence of size > 64 unsigned integers with no rate constraint */
-static uint
-_t1(encode_many_ints_prec, UInt)(bitstream* restrict_ stream, uint maxprec, const UInt* restrict_ data, uint size)
-{
-  /* make a copy of bit stream to avoid aliasing */
-  bitstream s = *stream;
-  bitstream_offset offset = stream_wtell(&s);
-  uint intprec = (uint)(CHAR_BIT * sizeof(UInt));
-  uint kmin = intprec > maxprec ? intprec - maxprec : 0;
-  uint i, k, n, c;
-
-  /* encode one bit plane at a time from MSB to LSB */
-  for (k = intprec, n = 0; k-- > kmin;) {
-    /* step 1: encode first n bits of bit plane #k */
-    for (i = 0; i < n; i++)
-      stream_write_bit(&s, (data[i] >> k) & 1u);
-    /* step 2: count remaining one-bits in bit plane */
-    c = 0;
-    for (i = n; i < size; i++)
-      c += (data[i] >> k) & 1u;
-    /* step 3: unary run-length encode remainder of bit plane */
-    for (; n < size && stream_write_bit(&s, !!c); n++)
-      for (c--; n < size - 1 && !stream_write_bit(&s, (data[n] >> k) & 1u); n++)
-        ;
+        if(k > 0)
+            stream_write_bit(&s, 1);
+      }
+    }
+    if(k > 0) {//Storing the last data,its highest bit absolutely is 1
+      x = (uint64)(data[size - 1]);
+      stream_write_bits(&s, x, num[k] - 1);
+    }
   }
+  free(num);
+  free(idx);
 
   *stream = s;
   return (uint)(stream_wtell(&s) - offset);
@@ -236,7 +236,7 @@ _t1(encode_many_ints_prec, UInt)(bitstream* restrict_ stream, uint maxprec, cons
 
 /* compress sequence of size unsigned integers */
 static uint
-_t1(encode_ints, UInt)(bitstream* restrict_ stream, uint maxbits, uint maxprec, const UInt* restrict_ data, uint size)
+_t1(encode_ints, UInt)(bitstream* restrict_ stream, uint maxbits, uint maxprec, UInt* restrict_ data, uint size)
 {
   /* use fastest available encoder implementation */
   if (with_maxbits(maxbits, maxprec, size)) {
@@ -248,10 +248,7 @@ _t1(encode_ints, UInt)(bitstream* restrict_ stream, uint maxbits, uint maxprec, 
   }
   else {
     /* variable-rate path: encode whole bit planes */
-    if (size <= 64)
-      return _t1(encode_few_ints_prec, UInt)(stream, maxprec, data, size); /* 1D, 2D, 3D blocks */
-    else
-      return _t1(encode_many_ints_prec, UInt)(stream, maxprec, data, size); /* 4D blocks */
+    return _t1(encode_ints_prec, UInt)(stream, maxprec, data, size); 
   }
 }
 

@@ -43,6 +43,7 @@ print_error(const void* fin, const void* fout, zfp_type type, size_t n)
   double erms = 0;
   double ermsn = 0;
   double emax = 0;
+  double rmax = 0;
   double psnr = 0;
   size_t i;
 
@@ -73,10 +74,11 @@ print_error(const void* fin, const void* fout, zfp_type type, size_t n)
     fmin = MIN(fmin, val);
     fmax = MAX(fmax, val);
   }
+  rmax = emax / (fmax - fmin);
   erms = sqrt(erms / n);
   ermsn = erms / (fmax - fmin);
-  psnr = 20 * log10((fmax - fmin) / (2 * erms));
-  fprintf(stderr, " rmse=%.4g nrmse=%.4g maxe=%.4g psnr=%.2f", erms, ermsn, emax, psnr);
+  psnr = 20 * log10((fmax - fmin) / (erms));
+  fprintf(stderr, " rmse=%.4g nrmse=%.5g maxe=%.5g maxre=%.5g psnr=%.4f", erms, ermsn, emax, rmax,psnr);
 }
 
 static void
@@ -525,11 +527,16 @@ int main(int argc, char* argv[])
     }
 
     /* compress data */
+    struct timeval t1,t2;
+    gettimeofday(&t1,NULL);
+
     zfpsize = zfp_compress(zfp, field);
     if (zfpsize == 0) {
       fprintf(stderr, "compression failed\n");
       return EXIT_FAILURE;
     }
+    gettimeofday(&t2,NULL);
+    printf("Compression_time=%lf\n",(double)(t2.tv_sec - t1.tv_sec) + (double)(t2.tv_usec - t1.tv_usec)/1000000.0);
 
     /* optionally write compressed data */
     if (zfppath) {
@@ -544,8 +551,9 @@ int main(int argc, char* argv[])
       }
       fclose(file);
     }
-  }
 
+  }
+    
   /* decompress data if necessary */
   if ((!inpath && zfppath) || outpath || stats) {
     /* obtain metadata from header when present */
@@ -577,6 +585,8 @@ int main(int argc, char* argv[])
     }
     zfp_field_set_pointer(field, fo);
 
+    struct timeval t1,t2;
+    gettimeofday(&t1,NULL);
     /* decompress data */
     while (!zfp_decompress(zfp, field)) {
       /* fall back on serial decompression if execution policy not supported */
@@ -591,6 +601,8 @@ int main(int argc, char* argv[])
         return EXIT_FAILURE;
       }
     }
+    gettimeofday(&t2,NULL);
+    printf("Decompression_time=%lf\n",(double)(t2.tv_sec - t1.tv_sec) + (double)(t2.tv_usec - t1.tv_usec)/1000000.0);
 
     /* optionally write reconstructed data */
     if (outpath) {
@@ -611,7 +623,7 @@ int main(int argc, char* argv[])
   if (!quiet) {
     const char* type_name[] = { "int32", "int64", "float", "double" };
     fprintf(stderr, "type=%s nx=%zu ny=%zu nz=%zu nw=%zu", type_name[type - zfp_type_int32], nx, ny, nz, nw);
-    fprintf(stderr, " raw=%lu zfp=%lu ratio=%.3g rate=%.4g", (unsigned long)rawsize, (unsigned long)zfpsize, (double)rawsize / zfpsize, CHAR_BIT * (double)zfpsize / count);
+    fprintf(stderr, " raw=%lu zfp=%lu ratio=%.5g rate=%.4g", (unsigned long)rawsize, (unsigned long)zfpsize, (double)rawsize / zfpsize, CHAR_BIT * (double)zfpsize / count);
     if (stats)
       print_error(fi, fo, type, count);
     fprintf(stderr, "\n");
