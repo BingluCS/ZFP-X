@@ -1,8 +1,32 @@
+ZFP-X
+===
+
+**This is the open-source repository for our paper in IPDPS'23.**
+
+ZFP-X is an extended version of ZFP. ZFP-X has improved the embedded coding in the fixed-precision and fixed-accuracy mode of ZFP, which lead to the compression and decompression throughput achieved significant improvement.
+
+## Citation
+
+```
+@inproceedings{lu2023zfp,
+  title={ZFP-X: Efficient Embedded Coding for Accelerating Lossy Floating Point Compression},
+  author={Lu, Bing and Li, Yida and Wang, Junqi and Luo, Huizhang and Li, Kenli},
+  booktitle={2023 IEEE International Parallel and Distributed Processing Symposium (IPDPS)},
+  pages={1041--1050},
+  year={2023},
+  organization={IEEE}
+}
+```
+
+* Bing Lu, Yida Li1, Junqi Wang, Huizhang Luo, Kenli Li.
+  [ZFP-X: Efficient Embedded Coding for Accelerating Lossy Floating Point Compression](https://ieeexplore.ieee.org/abstract/document/10177402). 2023 IEEE International Parallel and Distributed Processing Symposium (IPDPS), St. Petersburg, FL, USA, 2023, pp. 1041-1050, [doi: 10.1109/IPDPS54959.2023.00107](https://doi.org/10.1109/IPDPS54959.2023.00107).
+  
 ZFP
 ===
-[![Github Actions Build Status](https://github.com/LLNL/zfp/actions/workflows/main.yml/badge.svg?branch=release1.0.0)](https://github.com/LLNL/zfp/actions/workflows/main.yml)
-[![Appveyor Build Status](https://ci.appveyor.com/api/projects/status/qb3ld7j11segy52k/branch/release1.0.0?svg=true)](https://ci.appveyor.com/project/lindstro/zfp)
-[![Documentation Status](https://readthedocs.org/projects/zfp/badge/?version=release1.0.0)](https://zfp.readthedocs.io/en/release1.0.0/)
+[![Github Actions Build Status](https://github.com/LLNL/zfp/actions/workflows/main.yml/badge.svg?branch=develop)](https://github.com/LLNL/zfp/actions/workflows/main.yml)
+[![Appveyor Build Status](https://ci.appveyor.com/api/projects/status/qb3ld7j11segy52k/branch/develop?svg=true)](https://ci.appveyor.com/project/lindstro/zfp)
+[![Documentation Status](https://readthedocs.org/projects/zfp/badge/?version=release0.5.5)](https://zfp.readthedocs.io/en/release0.5.5/?badge=release0.5.5)
+[![Code Coverage](https://codecov.io/gh/LLNL/zfp/branch/develop/graph/badge.svg)](https://codecov.io/gh/LLNL/zfp)
 
 zfp is a compressed format for representing multidimensional floating-point
 and integer arrays.  zfp provides compressed-array classes that support high
@@ -55,19 +79,18 @@ Note: GNU builds are less flexible and do not support all available features,
 e.g., CUDA support.
 
 For further configuration and build instructions, please consult the
-[documentation](https://zfp.readthedocs.io/en/release1.0.0/installation.html).
+[documentation](https://zfp.readthedocs.io/en/latest/installation.html).
 For examples of how to call the C library and use the C++ array classes,
-see the [examples](https://zfp.readthedocs.io/en/release1.0.0/examples.html)
+see the [examples](https://zfp.readthedocs.io/en/latest/examples.html)
 section.
 
 
 Documentation
 -------------
 
-Full HTML [documentation](http://zfp.readthedocs.io/en/release1.0.0) is
-available online.
-A [PDF](http://readthedocs.org/projects/zfp/downloads/pdf/release1.0.0/)
-version is also available.
+Full HTML [documentation](http://zfp.readthedocs.io/) is available online.
+A [PDF](http://readthedocs.org/projects/zfp/downloads/pdf/latest/) version
+is also available.
 
 Further information on the zfp software is included in these files:
 
