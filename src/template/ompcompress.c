@@ -20,7 +20,8 @@ _t2(compress_omp, Scalar, 1)(zfp_stream* stream, const zfp_field* field)
     return;
 
   /* compress chunks of blocks in parallel */
-  #pragma omp parallel for num_threads(threads)
+  int last_e = 2048;
+  #pragma omp parallel for num_threads(threads) firstprivate(last_e)
   for (chunk = 0; chunk < (int)chunks; chunk++) {
     /* determine range of block indices assigned to this thread */
     size_t bmin = chunk_offset(blocks, chunks, chunk + 0);
@@ -37,9 +38,9 @@ _t2(compress_omp, Scalar, 1)(zfp_stream* stream, const zfp_field* field)
       p += x;
       /* compress partial or full block */
       if (nx - x < 4u)
-        _t2(zfp_encode_partial_block_strided, Scalar, 1)(&s, p, nx - x, 1);
+        _t2(zfp_encode_partial_block_strided, Scalar, 1)(&s, p, nx - x, 1, &last_e);
       else
-        _t2(zfp_encode_block, Scalar, 1)(&s, p);
+        _t2(zfp_encode_block, Scalar, 1)(&s, p, &last_e);
     }
   }
 
@@ -68,7 +69,8 @@ _t2(compress_strided_omp, Scalar, 1)(zfp_stream* stream, const zfp_field* field)
     return;
 
   /* compress chunks of blocks in parallel */
-  #pragma omp parallel for num_threads(threads)
+  int last_e = 2048;
+  #pragma omp parallel for num_threads(threads) firstprivate(last_e)
   for (chunk = 0; chunk < (int)chunks; chunk++) {
     /* determine range of block indices assigned to this thread */
     size_t bmin = chunk_offset(blocks, chunks, chunk + 0);
@@ -85,9 +87,9 @@ _t2(compress_strided_omp, Scalar, 1)(zfp_stream* stream, const zfp_field* field)
       p += sx * (ptrdiff_t)x;
       /* compress partial or full block */
       if (nx - x < 4u)
-        _t2(zfp_encode_partial_block_strided, Scalar, 1)(&s, p, nx - x, sx);
+        _t2(zfp_encode_partial_block_strided, Scalar, 1)(&s, p, nx - x, sx, &last_e);
       else
-        _t2(zfp_encode_block_strided, Scalar, 1)(&s, p, sx);
+        _t2(zfp_encode_block_strided, Scalar, 1)(&s, p, sx, &last_e);
     }
   }
 
@@ -120,7 +122,8 @@ _t2(compress_strided_omp, Scalar, 2)(zfp_stream* stream, const zfp_field* field)
     return;
 
   /* compress chunks of blocks in parallel */
-  #pragma omp parallel for num_threads(threads)
+  int last_e = 2048;
+  #pragma omp parallel for num_threads(threads) firstprivate(last_e)
   for (chunk = 0; chunk < (int)chunks; chunk++) {
     /* determine range of block indices assigned to this thread */
     size_t bmin = chunk_offset(blocks, chunks, chunk + 0);
@@ -140,9 +143,9 @@ _t2(compress_strided_omp, Scalar, 2)(zfp_stream* stream, const zfp_field* field)
       p += sx * (ptrdiff_t)x + sy * (ptrdiff_t)y;
       /* compress partial or full block */
       if (nx - x < 4u || ny - y < 4u)
-        _t2(zfp_encode_partial_block_strided, Scalar, 2)(&s, p, MIN(nx - x, 4u), MIN(ny - y, 4u), sx, sy);
+        _t2(zfp_encode_partial_block_strided, Scalar, 2)(&s, p, MIN(nx - x, 4u), MIN(ny - y, 4u), sx, sy, &last_e);
       else
-        _t2(zfp_encode_block_strided, Scalar, 2)(&s, p, sx, sy);
+        _t2(zfp_encode_block_strided, Scalar, 2)(&s, p, sx, sy, &last_e);
     }
   }
 
@@ -178,7 +181,8 @@ _t2(compress_strided_omp, Scalar, 3)(zfp_stream* stream, const zfp_field* field)
     return;
 
   /* compress chunks of blocks in parallel */
-  #pragma omp parallel for num_threads(threads)
+  int last_e = 2048;
+  #pragma omp parallel for num_threads(threads) firstprivate(last_e)
   for (chunk = 0; chunk < (int)chunks; chunk++) {
     /* determine range of block indices assigned to this thread */
     size_t bmin = chunk_offset(blocks, chunks, chunk + 0);
@@ -199,9 +203,9 @@ _t2(compress_strided_omp, Scalar, 3)(zfp_stream* stream, const zfp_field* field)
       p += sx * (ptrdiff_t)x + sy * (ptrdiff_t)y + sz * (ptrdiff_t)z;
       /* compress partial or full block */
       if (nx - x < 4u || ny - y < 4u || nz - z < 4u)
-        _t2(zfp_encode_partial_block_strided, Scalar, 3)(&s, p, MIN(nx - x, 4u), MIN(ny - y, 4u), MIN(nz - z, 4u), sx, sy, sz);
+        _t2(zfp_encode_partial_block_strided, Scalar, 3)(&s, p, MIN(nx - x, 4u), MIN(ny - y, 4u), MIN(nz - z, 4u), sx, sy, sz, &last_e);
       else
-        _t2(zfp_encode_block_strided, Scalar, 3)(&s, p, sx, sy, sz);
+        _t2(zfp_encode_block_strided, Scalar, 3)(&s, p, sx, sy, sz, &last_e);
     }
   }
 
@@ -240,7 +244,8 @@ _t2(compress_strided_omp, Scalar, 4)(zfp_stream* stream, const zfp_field* field)
     return;
 
   /* compress chunks of blocks in parallel */
-  #pragma omp parallel for num_threads(threads)
+  int last_e = 2048;
+  #pragma omp parallel for num_threads(threads) firstprivate(last_e)
   for (chunk = 0; chunk < (int)chunks; chunk++) {
     /* determine range of block indices assigned to this thread */
     size_t bmin = chunk_offset(blocks, chunks, chunk + 0);
@@ -262,9 +267,9 @@ _t2(compress_strided_omp, Scalar, 4)(zfp_stream* stream, const zfp_field* field)
       p += sx * (ptrdiff_t)x + sy * (ptrdiff_t)y + sz * (ptrdiff_t)z + sw * (ptrdiff_t)w;
       /* compress partial or full block */
       if (nx - x < 4u || ny - y < 4u || nz - z < 4u || nw - w < 4u)
-        _t2(zfp_encode_partial_block_strided, Scalar, 4)(&s, p, MIN(nx - x, 4u), MIN(ny - y, 4u), MIN(nz - z, 4u), MIN(nw - w, 4u), sx, sy, sz, sw);
+        _t2(zfp_encode_partial_block_strided, Scalar, 4)(&s, p, MIN(nx - x, 4u), MIN(ny - y, 4u), MIN(nz - z, 4u), MIN(nw - w, 4u), sx, sy, sz, sw, &last_e);
       else
-        _t2(zfp_encode_block_strided, Scalar, 4)(&s, p, sx, sy, sz, sw);
+        _t2(zfp_encode_block_strided, Scalar, 4)(&s, p, sx, sy, sz, sw, &last_e);
     }
   }
 
