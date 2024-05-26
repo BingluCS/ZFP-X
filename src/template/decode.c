@@ -172,9 +172,9 @@ _t1(decode_many_ints, UInt)(bitstream* restrict_ stream, uint maxbits, uint maxp
   return maxbits - bits;
 }
 
-/* decompress sequence of integers with no rate constraint */
+/* decompress sequence of unsigned integers with no rate constraint */
 static uint
-_t1(decode_few_ints_prec, UInt)(bitstream* restrict_ stream, uint maxprec, UInt* restrict_ data, uint size)
+_t1(decode_ints_prec, UInt)(bitstream* restrict_ stream, uint maxprec, UInt* restrict_ data, uint size)
 {
   /* make a copy of bit stream to avoid aliasing */
   bitstream s = *stream;
@@ -225,7 +225,7 @@ _t1(decode_ints, UInt)(bitstream* restrict_ stream, uint maxbits, uint maxprec, 
   }
   else {
     /* variable-rate path: decode whole bit planes */
-    return _t1(decode_few_ints_prec, UInt)(stream, maxprec, data, size);
+    return _t1(decode_ints_prec, UInt)(stream, maxprec, data, size);
   }
 }
 

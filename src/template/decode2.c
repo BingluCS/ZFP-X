@@ -37,11 +37,11 @@ _t2(inv_xform, Int, 2)(Int* p)
 
 /* decode 4*4 block and store at p using strides (sx, sy) */
 size_t
-_t2(zfp_decode_block_strided, Scalar, 2)(zfp_stream* stream, Scalar* p, ptrdiff_t sx, ptrdiff_t sy)
+_t2(zfp_decode_block_strided, Scalar, 2)(zfp_stream* stream, Scalar* p, ptrdiff_t sx, ptrdiff_t sy, int* last_e)
 {
   /* decode contiguous block */
   cache_align_(Scalar block[16]);
-  size_t bits = _t2(zfp_decode_block, Scalar, 2)(stream, block);
+  size_t bits = _t2(zfp_decode_block, Scalar, 2)(stream, block, last_e);
   /* scatter block to strided array */
   _t2(scatter, Scalar, 2)(block, p, sx, sy);
   return bits;
@@ -49,11 +49,11 @@ _t2(zfp_decode_block_strided, Scalar, 2)(zfp_stream* stream, Scalar* p, ptrdiff_
 
 /* decode nx*ny block and store at p using strides (sx, sy) */
 size_t
-_t2(zfp_decode_partial_block_strided, Scalar, 2)(zfp_stream* stream, Scalar* p, size_t nx, size_t ny, ptrdiff_t sx, ptrdiff_t sy)
+_t2(zfp_decode_partial_block_strided, Scalar, 2)(zfp_stream* stream, Scalar* p, size_t nx, size_t ny, ptrdiff_t sx, ptrdiff_t sy, int* last_e)
 {
   /* decode contiguous block */
   cache_align_(Scalar block[16]);
-  size_t bits = _t2(zfp_decode_block, Scalar, 2)(stream, block);
+  size_t bits = _t2(zfp_decode_block, Scalar, 2)(stream, block, last_e);
   /* scatter block to strided array */
   _t2(scatter_partial, Scalar, 2)(block, p, nx, ny, sx, sy);
   return bits;

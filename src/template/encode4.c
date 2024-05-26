@@ -68,22 +68,22 @@ _t2(fwd_xform, Int, 4)(Int* p)
 
 /* encode 4*4*4*4 block stored at p using strides (sx, sy, sz, sw) */
 size_t
-_t2(zfp_encode_block_strided, Scalar, 4)(zfp_stream* stream, const Scalar* p, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz, ptrdiff_t sw)
+_t2(zfp_encode_block_strided, Scalar, 4)(zfp_stream* stream, const Scalar* p, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz, ptrdiff_t sw, int* last_e)
 {
   /* gather block from strided array */
   cache_align_(Scalar block[256]);
   _t2(gather, Scalar, 4)(block, p, sx, sy, sz, sw);
   /* encode block */
-  return _t2(zfp_encode_block, Scalar, 4)(stream, block);
+  return _t2(zfp_encode_block, Scalar, 4)(stream, block, last_e);
 }
 
 /* encode nx*ny*nz*nw block stored at p using strides (sx, sy, sz, sw) */
 size_t
-_t2(zfp_encode_partial_block_strided, Scalar, 4)(zfp_stream* stream, const Scalar* p, size_t nx, size_t ny, size_t nz, size_t nw, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz, ptrdiff_t sw)
+_t2(zfp_encode_partial_block_strided, Scalar, 4)(zfp_stream* stream, const Scalar* p, size_t nx, size_t ny, size_t nz, size_t nw, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz, ptrdiff_t sw, int* last_e)
 {
   /* gather block from strided array */
   cache_align_(Scalar block[256]);
   _t2(gather_partial, Scalar, 4)(block, p, nx, ny, nz, nw, sx, sy, sz, sw);
   /* encode block */
-  return _t2(zfp_encode_block, Scalar, 4)(stream, block);
+  return _t2(zfp_encode_block, Scalar, 4)(stream, block, last_e);
 }

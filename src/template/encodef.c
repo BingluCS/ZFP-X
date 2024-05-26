@@ -60,23 +60,20 @@ _t1(fwd_cast, Scalar)(Int* iblock, const Scalar* fblock, uint n, int emax)
 
 /* encode contiguous floating-point block using lossy algorithm */
 static uint
-_t2(encode_block, Scalar, DIMS)(zfp_stream* zfp, const Scalar* fblock)
+_t2(encode_block, Scalar, DIMS)(zfp_stream* zfp, const Scalar* fblock, int* last_e)
 {
   uint bits = 1;
   /* compute maximum exponent */
   int emax = _t1(exponent_block, Scalar)(fblock, BLOCK_SIZE);
-  uint maxprec = precision(emax, zfp->maxprec, zfp->minexp, DIMS);
-  uint e = maxprec ? (uint)(emax + EBIAS) : 0;
+  int maxprec = precision(emax, zfp->maxprec, zfp->minexp, DIMS);
   /* encode block only if biased exponent is nonzero */
+  uint e = maxprec ? (uint)(emax + EBIAS) : 0;
   if (e) {
     cache_align_(Int iblock[BLOCK_SIZE]);
-    /* encode common exponent; LSB indicates that exponent is nonzero */
-    bits += EBITS;
-    stream_write_bits(zfp->stream, 2 * e + 1, bits);
     /* perform forward block-floating-point transform */
     _t1(fwd_cast, Scalar)(iblock, fblock, BLOCK_SIZE, emax);
     /* encode integer block */
-    bits += _t2(encode_block, Int, DIMS)(zfp->stream, zfp->minbits - MIN(bits, zfp->minbits), zfp->maxbits - bits, maxprec, iblock);
+    bits += _t2(encode_block, Fint, DIMS)(zfp->stream, zfp->minbits - bits, zfp->maxbits - bits, maxprec, iblock, last_e, emax, EBITS);
   }
   else {
     /* write single zero-bit to indicate that all values are zero */
@@ -93,7 +90,7 @@ _t2(encode_block, Scalar, DIMS)(zfp_stream* zfp, const Scalar* fblock)
 
 /* encode contiguous floating-point block */
 size_t
-_t2(zfp_encode_block, Scalar, DIMS)(zfp_stream* zfp, const Scalar* fblock)
+_t2(zfp_encode_block, Scalar, DIMS)(zfp_stream* zfp, const Scalar* fblock, int* last_e)
 {
-  return REVERSIBLE(zfp) ? _t2(rev_encode_block, Scalar, DIMS)(zfp, fblock) : _t2(encode_block, Scalar, DIMS)(zfp, fblock);
+  return REVERSIBLE(zfp) ? _t2(rev_encode_block, Scalar, DIMS)(zfp, fblock) : _t2(encode_block, Scalar, DIMS)(zfp, fblock, last_e);
 }

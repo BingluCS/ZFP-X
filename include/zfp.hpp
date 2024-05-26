@@ -1,5 +1,5 @@
-#ifndef ZFP_HPP
-#define ZFP_HPP
+#ifndef ZFP_CPP_H
+#define ZFP_CPP_H
 
 // Copyright (c) 2014-2022, Lawrence Livermore National Security, LLC and
 // other zfp project contributors. See the top-level LICENSE file for details.
@@ -52,101 +52,101 @@ encode_partial_block_strided(zfp_stream* zfp, const Scalar* p, size_t nx, size_t
 
 template<>
 inline size_t
-encode_block<float, 1>(zfp_stream* zfp, const float* block) { return zfp_encode_block_float_1(zfp, block); }
+encode_block<float, 1>(zfp_stream* zfp, const float* block) { int last_e = 0; return zfp_encode_block_float_1(zfp, block, &last_e); }
 
 template<>
 inline size_t
-encode_block<float, 2>(zfp_stream* zfp, const float* block) { return zfp_encode_block_float_2(zfp, block); }
+encode_block<float, 2>(zfp_stream* zfp, const float* block) { int last_e = 0; return zfp_encode_block_float_2(zfp, block, &last_e); }
 
 template<>
 inline size_t
-encode_block<float, 3>(zfp_stream* zfp, const float* block) { return zfp_encode_block_float_3(zfp, block); }
+encode_block<float, 3>(zfp_stream* zfp, const float* block) { int last_e = 0; return zfp_encode_block_float_3(zfp, block, &last_e); }
 
 template<>
 inline size_t
-encode_block<float, 4>(zfp_stream* zfp, const float* block) { return zfp_encode_block_float_4(zfp, block); }
+encode_block<float, 4>(zfp_stream* zfp, const float* block) { int last_e = 0; return zfp_encode_block_float_4(zfp, block, &last_e); }
 
 template<>
 inline size_t
-encode_block<double, 1>(zfp_stream* zfp, const double* block) { return zfp_encode_block_double_1(zfp, block); }
+encode_block<double, 1>(zfp_stream* zfp, const double* block) { int last_e = 0; return zfp_encode_block_double_1(zfp, block, &last_e); }
 
 template<>
 inline size_t
-encode_block<double, 2>(zfp_stream* zfp, const double* block) { return zfp_encode_block_double_2(zfp, block); }
+encode_block<double, 2>(zfp_stream* zfp, const double* block) { int last_e = 0; return zfp_encode_block_double_2(zfp, block, &last_e); }
 
 template<>
 inline size_t
-encode_block<double, 3>(zfp_stream* zfp, const double* block) { return zfp_encode_block_double_3(zfp, block); }
+encode_block<double, 3>(zfp_stream* zfp, const double* block) { int last_e = 0; return zfp_encode_block_double_3(zfp, block, &last_e); }
 
 template<>
 inline size_t
-encode_block<double, 4>(zfp_stream* zfp, const double* block) { return zfp_encode_block_double_4(zfp, block); }
+encode_block<double, 4>(zfp_stream* zfp, const double* block) { int last_e = 0; return zfp_encode_block_double_4(zfp, block, &last_e); }
 
 template <>
 inline size_t
-encode_block_strided<float>(zfp_stream* zfp, const float* p, ptrdiff_t sx) { return zfp_encode_block_strided_float_1(zfp, p, sx); }
+encode_block_strided<float>(zfp_stream* zfp, const float* p, ptrdiff_t sx) { int last_e = 0; return zfp_encode_block_strided_float_1(zfp, p, sx, &last_e); }
 
 template <>
 inline size_t
-encode_block_strided<float>(zfp_stream* zfp, const float* p, ptrdiff_t sx, ptrdiff_t sy) { return zfp_encode_block_strided_float_2(zfp, p, sx, sy); }
+encode_block_strided<float>(zfp_stream* zfp, const float* p, ptrdiff_t sx, ptrdiff_t sy) { int last_e = 0; return zfp_encode_block_strided_float_2(zfp, p, sx, sy, &last_e); }
 
 template <>
 inline size_t
-encode_block_strided<float>(zfp_stream* zfp, const float* p, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz) { return zfp_encode_block_strided_float_3(zfp, p, sx, sy, sz); }
+encode_block_strided<float>(zfp_stream* zfp, const float* p, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz) { int last_e = 0; return zfp_encode_block_strided_float_3(zfp, p, sx, sy, sz, &last_e); }
 
 template <>
 inline size_t
-encode_block_strided<float>(zfp_stream* zfp, const float* p, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz, ptrdiff_t sw) { return zfp_encode_block_strided_float_4(zfp, p, sx, sy, sz, sw); }
+encode_block_strided<float>(zfp_stream* zfp, const float* p, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz, ptrdiff_t sw) { int last_e = 0; return zfp_encode_block_strided_float_4(zfp, p, sx, sy, sz, sw, &last_e); }
 
 template <>
 inline size_t
-encode_block_strided<double>(zfp_stream* zfp, const double* p, ptrdiff_t sx) { return zfp_encode_block_strided_double_1(zfp, p, sx); }
+encode_block_strided<double>(zfp_stream* zfp, const double* p, ptrdiff_t sx) { int last_e = 0; return zfp_encode_block_strided_double_1(zfp, p, sx, &last_e); }
 
 template <>
 inline size_t
-encode_block_strided<double>(zfp_stream* zfp, const double* p, ptrdiff_t sx, ptrdiff_t sy) { return zfp_encode_block_strided_double_2(zfp, p, sx, sy); }
+encode_block_strided<double>(zfp_stream* zfp, const double* p, ptrdiff_t sx, ptrdiff_t sy) { int last_e = 0; return zfp_encode_block_strided_double_2(zfp, p, sx, sy, &last_e); }
 
 template <>
 inline size_t
-encode_block_strided<double>(zfp_stream* zfp, const double* p, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz) { return zfp_encode_block_strided_double_3(zfp, p, sx, sy, sz); }
+encode_block_strided<double>(zfp_stream* zfp, const double* p, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz) { int last_e = 0; return zfp_encode_block_strided_double_3(zfp, p, sx, sy, sz, &last_e); }
 
 template <>
 inline size_t
-encode_block_strided<double>(zfp_stream* zfp, const double* p, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz, ptrdiff_t sw) { return zfp_encode_block_strided_double_4(zfp, p, sx, sy, sz, sw); }
+encode_block_strided<double>(zfp_stream* zfp, const double* p, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz, ptrdiff_t sw) { int last_e = 0; return zfp_encode_block_strided_double_4(zfp, p, sx, sy, sz, sw, &last_e); }
 
 template <>
 inline size_t
 encode_partial_block_strided<float>(zfp_stream* zfp, const float* p, size_t nx, ptrdiff_t sx)
-{ return zfp_encode_partial_block_strided_float_1(zfp, p, nx, sx); }
+{ int last_e = 0; return zfp_encode_partial_block_strided_float_1(zfp, p, nx, sx, &last_e); }
 
 template <>
 inline size_t
-encode_partial_block_strided<float>(zfp_stream* zfp, const float* p, size_t nx, size_t ny, ptrdiff_t sx, ptrdiff_t sy) { return zfp_encode_partial_block_strided_float_2(zfp, p, nx, ny, sx, sy); }
+encode_partial_block_strided<float>(zfp_stream* zfp, const float* p, size_t nx, size_t ny, ptrdiff_t sx, ptrdiff_t sy) { int last_e = 0; return zfp_encode_partial_block_strided_float_2(zfp, p, nx, ny, sx, sy, &last_e); }
 
 template <>
 inline size_t
-encode_partial_block_strided<float>(zfp_stream* zfp, const float* p, size_t nx, size_t ny, size_t nz, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz) { return zfp_encode_partial_block_strided_float_3(zfp, p, nx, ny, nz, sx, sy, sz); }
+encode_partial_block_strided<float>(zfp_stream* zfp, const float* p, size_t nx, size_t ny, size_t nz, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz) { int last_e = 0; return zfp_encode_partial_block_strided_float_3(zfp, p, nx, ny, nz, sx, sy, sz, &last_e); }
 
 template <>
 inline size_t
-encode_partial_block_strided<float>(zfp_stream* zfp, const float* p, size_t nx, size_t ny, size_t nz, size_t nw, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz, ptrdiff_t sw) { return zfp_encode_partial_block_strided_float_4(zfp, p, nx, ny, nz, nw, sx, sy, sz, sw); }
+encode_partial_block_strided<float>(zfp_stream* zfp, const float* p, size_t nx, size_t ny, size_t nz, size_t nw, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz, ptrdiff_t sw) { int last_e = 0; return zfp_encode_partial_block_strided_float_4(zfp, p, nx, ny, nz, nw, sx, sy, sz, sw, &last_e); }
 
 template <>
 inline size_t
 encode_partial_block_strided<double>(zfp_stream* zfp, const double* p, size_t nx, ptrdiff_t sx)
-{ return zfp_encode_partial_block_strided_double_1(zfp, p, nx, sx); }
+{ int last_e = 0; return zfp_encode_partial_block_strided_double_1(zfp, p, nx, sx, &last_e); }
 
 template <>
 inline size_t
-encode_partial_block_strided<double>(zfp_stream* zfp, const double* p, size_t nx, size_t ny, ptrdiff_t sx, ptrdiff_t sy) { return zfp_encode_partial_block_strided_double_2(zfp, p, nx, ny, sx, sy); }
+encode_partial_block_strided<double>(zfp_stream* zfp, const double* p, size_t nx, size_t ny, ptrdiff_t sx, ptrdiff_t sy) { int last_e = 0; return zfp_encode_partial_block_strided_double_2(zfp, p, nx, ny, sx, sy, &last_e); }
 
 template <>
 inline size_t
-encode_partial_block_strided<double>(zfp_stream* zfp, const double* p, size_t nx, size_t ny, size_t nz, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz) { return zfp_encode_partial_block_strided_double_3(zfp, p, nx, ny, nz, sx, sy, sz); }
+encode_partial_block_strided<double>(zfp_stream* zfp, const double* p, size_t nx, size_t ny, size_t nz, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz) { int last_e = 0; return zfp_encode_partial_block_strided_double_3(zfp, p, nx, ny, nz, sx, sy, sz, &last_e); }
 
 template <>
 inline size_t
-encode_partial_block_strided<double>(zfp_stream* zfp, const double* p, size_t nx, size_t ny, size_t nz, size_t nw, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz, ptrdiff_t sw) { return zfp_encode_partial_block_strided_double_4(zfp, p, nx, ny, nz, nw, sx, sy, sz, sw); }
+encode_partial_block_strided<double>(zfp_stream* zfp, const double* p, size_t nx, size_t ny, size_t nz, size_t nw, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz, ptrdiff_t sw) { int last_e = 0; return zfp_encode_partial_block_strided_double_4(zfp, p, nx, ny, nz, nw, sx, sy, sz, sw, &last_e); }
 
 // decoder declarations -------------------------------------------------------
 
@@ -190,99 +190,99 @@ decode_partial_block_strided(zfp_stream* zfp, Scalar* p, size_t nx, size_t ny, s
 
 template<>
 inline size_t
-decode_block<float, 1>(zfp_stream* zfp, float* block) { return zfp_decode_block_float_1(zfp, block); }
+decode_block<float, 1>(zfp_stream* zfp, float* block) { int last_e = 0; return zfp_decode_block_float_1(zfp, block, &last_e); }
 
 template<>
 inline size_t
-decode_block<float, 2>(zfp_stream* zfp, float* block) { return zfp_decode_block_float_2(zfp, block); }
+decode_block<float, 2>(zfp_stream* zfp, float* block) { int last_e = 0; return zfp_decode_block_float_2(zfp, block, &last_e); }
 
 template<>
 inline size_t
-decode_block<float, 3>(zfp_stream* zfp, float* block) { return zfp_decode_block_float_3(zfp, block); }
+decode_block<float, 3>(zfp_stream* zfp, float* block) { int last_e = 0; return zfp_decode_block_float_3(zfp, block, &last_e); }
 
 template<>
 inline size_t
-decode_block<float, 4>(zfp_stream* zfp, float* block) { return zfp_decode_block_float_4(zfp, block); }
+decode_block<float, 4>(zfp_stream* zfp, float* block) { int last_e = 0; return zfp_decode_block_float_4(zfp, block, &last_e); }
 
 template<>
 inline size_t
-decode_block<double, 1>(zfp_stream* zfp, double* block) { return zfp_decode_block_double_1(zfp, block); }
+decode_block<double, 1>(zfp_stream* zfp, double* block) { int last_e = 0; return zfp_decode_block_double_1(zfp, block, &last_e); }
 
 template<>
 inline size_t
-decode_block<double, 2>(zfp_stream* zfp, double* block) { return zfp_decode_block_double_2(zfp, block); }
+decode_block<double, 2>(zfp_stream* zfp, double* block) { int last_e = 0; return zfp_decode_block_double_2(zfp, block, &last_e); }
 
 template<>
 inline size_t
-decode_block<double, 3>(zfp_stream* zfp, double* block) { return zfp_decode_block_double_3(zfp, block); }
+decode_block<double, 3>(zfp_stream* zfp, double* block) { int last_e = 0; return zfp_decode_block_double_3(zfp, block, &last_e); }
 
 template<>
 inline size_t
-decode_block<double, 4>(zfp_stream* zfp, double* block) { return zfp_decode_block_double_4(zfp, block); }
+decode_block<double, 4>(zfp_stream* zfp, double* block) { int last_e = 0; return zfp_decode_block_double_4(zfp, block, &last_e); }
 
 template <>
 inline size_t
-decode_block_strided<float>(zfp_stream* zfp, float* p, ptrdiff_t sx) { return zfp_decode_block_strided_float_1(zfp, p, sx); }
+decode_block_strided<float>(zfp_stream* zfp, float* p, ptrdiff_t sx) { int last_e = 0; return zfp_decode_block_strided_float_1(zfp, p, sx, &last_e); }
 
 template <>
 inline size_t
-decode_block_strided<float>(zfp_stream* zfp, float* p, ptrdiff_t sx, ptrdiff_t sy) { return zfp_decode_block_strided_float_2(zfp, p, sx, sy); }
+decode_block_strided<float>(zfp_stream* zfp, float* p, ptrdiff_t sx, ptrdiff_t sy) { int last_e = 0; return zfp_decode_block_strided_float_2(zfp, p, sx, sy, &last_e); }
 
 template <>
 inline size_t
-decode_block_strided<float>(zfp_stream* zfp, float* p, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz) { return zfp_decode_block_strided_float_3(zfp, p, sx, sy, sz); }
+decode_block_strided<float>(zfp_stream* zfp, float* p, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz) { int last_e = 0; return zfp_decode_block_strided_float_3(zfp, p, sx, sy, sz, &last_e); }
 
 template <>
 inline size_t
-decode_block_strided<float>(zfp_stream* zfp, float* p, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz, ptrdiff_t sw) { return zfp_decode_block_strided_float_4(zfp, p, sx, sy, sz, sw); }
+decode_block_strided<float>(zfp_stream* zfp, float* p, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz, ptrdiff_t sw) { int last_e = 0; return zfp_decode_block_strided_float_4(zfp, p, sx, sy, sz, sw, &last_e); }
 
 template <>
 inline size_t
-decode_block_strided<double>(zfp_stream* zfp, double* p, ptrdiff_t sx) { return zfp_decode_block_strided_double_1(zfp, p, sx); }
+decode_block_strided<double>(zfp_stream* zfp, double* p, ptrdiff_t sx) { int last_e = 0; return zfp_decode_block_strided_double_1(zfp, p, sx, &last_e); }
 
 template <>
 inline size_t
-decode_block_strided<double>(zfp_stream* zfp, double* p, ptrdiff_t sx, ptrdiff_t sy) { return zfp_decode_block_strided_double_2(zfp, p, sx, sy); }
+decode_block_strided<double>(zfp_stream* zfp, double* p, ptrdiff_t sx, ptrdiff_t sy) { int last_e = 0; return zfp_decode_block_strided_double_2(zfp, p, sx, sy, &last_e); }
 
 template <>
 inline size_t
-decode_block_strided<double>(zfp_stream* zfp, double* p, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz) { return zfp_decode_block_strided_double_3(zfp, p, sx, sy, sz); }
+decode_block_strided<double>(zfp_stream* zfp, double* p, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz) { int last_e = 0; return zfp_decode_block_strided_double_3(zfp, p, sx, sy, sz, &last_e); }
 
 template <>
 inline size_t
-decode_block_strided<double>(zfp_stream* zfp, double* p, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz, ptrdiff_t sw) { return zfp_decode_block_strided_double_4(zfp, p, sx, sy, sz, sw); }
+decode_block_strided<double>(zfp_stream* zfp, double* p, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz, ptrdiff_t sw) { int last_e = 0; return zfp_decode_block_strided_double_4(zfp, p, sx, sy, sz, sw, &last_e); }
 
 template <>
 inline size_t
-decode_partial_block_strided<float>(zfp_stream* zfp, float* p, size_t nx, ptrdiff_t sx) { return zfp_decode_partial_block_strided_float_1(zfp, p, nx, sx); }
+decode_partial_block_strided<float>(zfp_stream* zfp, float* p, size_t nx, ptrdiff_t sx) { int last_e = 0; return zfp_decode_partial_block_strided_float_1(zfp, p, nx, sx, &last_e); }
 
 template <>
 inline size_t
-decode_partial_block_strided<float>(zfp_stream* zfp, float* p, size_t nx, size_t ny, ptrdiff_t sx, ptrdiff_t sy) { return zfp_decode_partial_block_strided_float_2(zfp, p, nx, ny, sx, sy); }
+decode_partial_block_strided<float>(zfp_stream* zfp, float* p, size_t nx, size_t ny, ptrdiff_t sx, ptrdiff_t sy) { int last_e = 0; return zfp_decode_partial_block_strided_float_2(zfp, p, nx, ny, sx, sy, &last_e); }
 
 template <>
 inline size_t
-decode_partial_block_strided<float>(zfp_stream* zfp, float* p, size_t nx, size_t ny, size_t nz, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz) { return zfp_decode_partial_block_strided_float_3(zfp, p, nx, ny, nz, sx, sy, sz); }
+decode_partial_block_strided<float>(zfp_stream* zfp, float* p, size_t nx, size_t ny, size_t nz, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz) { int last_e = 0; return zfp_decode_partial_block_strided_float_3(zfp, p, nx, ny, nz, sx, sy, sz, &last_e); }
 
 template <>
 inline size_t
-decode_partial_block_strided<float>(zfp_stream* zfp, float* p, size_t nx, size_t ny, size_t nz, size_t nw, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz, ptrdiff_t sw) { return zfp_decode_partial_block_strided_float_4(zfp, p, nx, ny, nz, nw, sx, sy, sz, sw); }
+decode_partial_block_strided<float>(zfp_stream* zfp, float* p, size_t nx, size_t ny, size_t nz, size_t nw, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz, ptrdiff_t sw) { int last_e = 0; return zfp_decode_partial_block_strided_float_4(zfp, p, nx, ny, nz, nw, sx, sy, sz, sw, &last_e); }
 
 template <>
 inline size_t
-decode_partial_block_strided<double>(zfp_stream* zfp, double* p, size_t nx, ptrdiff_t sx) { return zfp_decode_partial_block_strided_double_1(zfp, p, nx, sx); }
+decode_partial_block_strided<double>(zfp_stream* zfp, double* p, size_t nx, ptrdiff_t sx) { int last_e = 0; return zfp_decode_partial_block_strided_double_1(zfp, p, nx, sx, &last_e); }
 
 template <>
 inline size_t
-decode_partial_block_strided<double>(zfp_stream* zfp, double* p, size_t nx, size_t ny, ptrdiff_t sx, ptrdiff_t sy) { return zfp_decode_partial_block_strided_double_2(zfp, p, nx, ny, sx, sy); }
+decode_partial_block_strided<double>(zfp_stream* zfp, double* p, size_t nx, size_t ny, ptrdiff_t sx, ptrdiff_t sy) { int last_e = 0; return zfp_decode_partial_block_strided_double_2(zfp, p, nx, ny, sx, sy, &last_e); }
 
 template <>
 inline size_t
-decode_partial_block_strided<double>(zfp_stream* zfp, double* p, size_t nx, size_t ny, size_t nz, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz) { return zfp_decode_partial_block_strided_double_3(zfp, p, nx, ny, nz, sx, sy, sz); }
+decode_partial_block_strided<double>(zfp_stream* zfp, double* p, size_t nx, size_t ny, size_t nz, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz) { int last_e = 0; return zfp_decode_partial_block_strided_double_3(zfp, p, nx, ny, nz, sx, sy, sz, &last_e); }
 
 template <>
 inline size_t
-decode_partial_block_strided<double>(zfp_stream* zfp, double* p, size_t nx, size_t ny, size_t nz, size_t nw, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz, ptrdiff_t sw) { return zfp_decode_partial_block_strided_double_4(zfp, p, nx, ny, nz, nw, sx, sy, sz, sw); }
+decode_partial_block_strided<double>(zfp_stream* zfp, double* p, size_t nx, size_t ny, size_t nz, size_t nw, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz, ptrdiff_t sw) { int last_e = 0; return zfp_decode_partial_block_strided_double_4(zfp, p, nx, ny, nz, nw, sx, sy, sz, sw, &last_e); }
 
 }
 

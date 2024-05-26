@@ -4,8 +4,9 @@ static uint _t2(rev_encode_block, Int, DIMS)(bitstream* stream, uint minbits, ui
 
 /* encode contiguous integer block */
 size_t
-_t2(zfp_encode_block, Int, DIMS)(zfp_stream* zfp, const Int* iblock)
+_t2(zfp_encode_block, Int, DIMS)(zfp_stream* zfp, const Int* iblock, int* last_e)
 {
+  UNUSED(last_e);
   cache_align_(Int block[BLOCK_SIZE]);
   uint i;
   /* copy block */

@@ -8,10 +8,11 @@ _t2(decompress, Scalar, 1)(zfp_stream* stream, zfp_field* field)
   size_t x;
 
   /* decompress array one block of 4 values at a time */
+  int last_e = 0;
   for (x = 0; x < mx; x += 4, data += 4)
-    _t2(zfp_decode_block, Scalar, 1)(stream, data);
+    _t2(zfp_decode_block, Scalar, 1)(stream, data, &last_e);
   if (x < nx)
-    _t2(zfp_decode_partial_block_strided, Scalar, 1)(stream, data, nx - x, 1);
+    _t2(zfp_decode_partial_block_strided, Scalar, 1)(stream, data, nx - x, 1, &last_e);
 }
 
 /* decompress 1d strided array */
@@ -24,12 +25,13 @@ _t2(decompress_strided, Scalar, 1)(zfp_stream* stream, zfp_field* field)
   size_t x;
 
   /* decompress array one block of 4 values at a time */
+  int last_e = 0;
   for (x = 0; x < nx; x += 4) {
     Scalar* p = data + sx * (ptrdiff_t)x;
     if (nx - x < 4)
-      _t2(zfp_decode_partial_block_strided, Scalar, 1)(stream, p, nx - x, sx);
+      _t2(zfp_decode_partial_block_strided, Scalar, 1)(stream, p, nx - x, sx, &last_e);
     else
-      _t2(zfp_decode_block_strided, Scalar, 1)(stream, p, sx);
+      _t2(zfp_decode_block_strided, Scalar, 1)(stream, p, sx, &last_e);
   }
 }
 
@@ -45,13 +47,14 @@ _t2(decompress_strided, Scalar, 2)(zfp_stream* stream, zfp_field* field)
   size_t x, y;
 
   /* decompress array one block of 4x4 values at a time */
+  int last_e = 0;
   for (y = 0; y < ny; y += 4)
     for (x = 0; x < nx; x += 4) {
       Scalar* p = data + sx * (ptrdiff_t)x + sy * (ptrdiff_t)y;
       if (nx - x < 4 || ny - y < 4)
-        _t2(zfp_decode_partial_block_strided, Scalar, 2)(stream, p, MIN(nx - x, 4u), MIN(ny - y, 4u), sx, sy);
+        _t2(zfp_decode_partial_block_strided, Scalar, 2)(stream, p, MIN(nx - x, 4u), MIN(ny - y, 4u), sx, sy, &last_e);
       else
-        _t2(zfp_decode_block_strided, Scalar, 2)(stream, p, sx, sy);
+        _t2(zfp_decode_block_strided, Scalar, 2)(stream, p, sx, sy, &last_e);
     }
 }
 
@@ -69,14 +72,15 @@ _t2(decompress_strided, Scalar, 3)(zfp_stream* stream, zfp_field* field)
   size_t x, y, z;
 
   /* decompress array one block of 4x4x4 values at a time */
+  int last_e = 0;
   for (z = 0; z < nz; z += 4)
     for (y = 0; y < ny; y += 4)
       for (x = 0; x < nx; x += 4) {
         Scalar* p = data + sx * (ptrdiff_t)x + sy * (ptrdiff_t)y + sz * (ptrdiff_t)z;
         if (nx - x < 4 || ny - y < 4 || nz - z < 4)
-          _t2(zfp_decode_partial_block_strided, Scalar, 3)(stream, p, MIN(nx - x, 4u), MIN(ny - y, 4u), MIN(nz - z, 4u), sx, sy, sz);
+          _t2(zfp_decode_partial_block_strided, Scalar, 3)(stream, p, MIN(nx - x, 4u), MIN(ny - y, 4u), MIN(nz - z, 4u), sx, sy, sz, &last_e);
         else
-          _t2(zfp_decode_block_strided, Scalar, 3)(stream, p, sx, sy, sz);
+          _t2(zfp_decode_block_strided, Scalar, 3)(stream, p, sx, sy, sz, &last_e);
       }
 }
 
@@ -96,14 +100,15 @@ _t2(decompress_strided, Scalar, 4)(zfp_stream* stream, zfp_field* field)
   size_t x, y, z, w;
 
   /* decompress array one block of 4x4x4x4 values at a time */
+  int last_e = 0;
   for (w = 0; w < nw; w += 4)
     for (z = 0; z < nz; z += 4)
       for (y = 0; y < ny; y += 4)
         for (x = 0; x < nx; x += 4) {
           Scalar* p = data + sx * (ptrdiff_t)x + sy * (ptrdiff_t)y + sz * (ptrdiff_t)z + sw * (ptrdiff_t)w;
           if (nx - x < 4 || ny - y < 4 || nz - z < 4 || nw - w < 4)
-            _t2(zfp_decode_partial_block_strided, Scalar, 4)(stream, p, MIN(nx - x, 4u), MIN(ny - y, 4u), MIN(nz - z, 4u), MIN(nw - w, 4u), sx, sy, sz, sw);
+            _t2(zfp_decode_partial_block_strided, Scalar, 4)(stream, p, MIN(nx - x, 4u), MIN(ny - y, 4u), MIN(nz - z, 4u), MIN(nw - w, 4u), sx, sy, sz, sw, &last_e);
           else
-            _t2(zfp_decode_block_strided, Scalar, 4)(stream, p, sx, sy, sz, sw);
+            _t2(zfp_decode_block_strided, Scalar, 4)(stream, p, sx, sy, sz, sw, &last_e);
         }
 }

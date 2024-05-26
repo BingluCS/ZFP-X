@@ -53,22 +53,22 @@ _t2(fwd_xform, Int, 3)(Int* p)
 
 /* encode 4*4*4 block stored at p using strides (sx, sy, sz) */
 size_t
-_t2(zfp_encode_block_strided, Scalar, 3)(zfp_stream* stream, const Scalar* p, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz)
+_t2(zfp_encode_block_strided, Scalar, 3)(zfp_stream* stream, const Scalar* p, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz, int* last_e)
 {
   /* gather block from strided array */
   cache_align_(Scalar block[64]);
   _t2(gather, Scalar, 3)(block, p, sx, sy, sz);
   /* encode block */
-  return _t2(zfp_encode_block, Scalar, 3)(stream, block);
+  return _t2(zfp_encode_block, Scalar, 3)(stream, block, last_e);
 }
 
 /* encode nx*ny*nz block stored at p using strides (sx, sy, sz) */
 size_t
-_t2(zfp_encode_partial_block_strided, Scalar, 3)(zfp_stream* stream, const Scalar* p, size_t nx, size_t ny, size_t nz, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz)
+_t2(zfp_encode_partial_block_strided, Scalar, 3)(zfp_stream* stream, const Scalar* p, size_t nx, size_t ny, size_t nz, ptrdiff_t sx, ptrdiff_t sy, ptrdiff_t sz, int* last_e)
 {
   /* gather block from strided array */
   cache_align_(Scalar block[64]);
   _t2(gather_partial, Scalar, 3)(block, p, nx, ny, nz, sx, sy, sz);
   /* encode block */
-  return _t2(zfp_encode_block, Scalar, 3)(stream, block);
+  return _t2(zfp_encode_block, Scalar, 3)(stream, block, last_e);
 }

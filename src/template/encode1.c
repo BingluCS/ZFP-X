@@ -31,22 +31,22 @@ _t2(fwd_xform, Int, 1)(Int* p)
 
 /* encode 4-value block stored at p using stride sx */
 size_t
-_t2(zfp_encode_block_strided, Scalar, 1)(zfp_stream* stream, const Scalar* p, ptrdiff_t sx)
+_t2(zfp_encode_block_strided, Scalar, 1)(zfp_stream* stream, const Scalar* p, ptrdiff_t sx, int* last_e)
 {
   /* gather block from strided array */
   cache_align_(Scalar block[4]);
   _t2(gather, Scalar, 1)(block, p, sx);
   /* encode block */
-  return _t2(zfp_encode_block, Scalar, 1)(stream, block);
+  return _t2(zfp_encode_block, Scalar, 1)(stream, block, last_e);
 }
 
 /* encode nx-value block stored at p using stride sx */
 size_t
-_t2(zfp_encode_partial_block_strided, Scalar, 1)(zfp_stream* stream, const Scalar* p, size_t nx, ptrdiff_t sx)
+_t2(zfp_encode_partial_block_strided, Scalar, 1)(zfp_stream* stream, const Scalar* p, size_t nx, ptrdiff_t sx, int* last_e)
 {
   /* gather block from strided array */
   cache_align_(Scalar block[4]);
   _t2(gather_partial, Scalar, 1)(block, p, nx, sx);
   /* encode block */
-  return _t2(zfp_encode_block, Scalar, 1)(stream, block);
+  return _t2(zfp_encode_block, Scalar, 1)(stream, block, last_e);
 }

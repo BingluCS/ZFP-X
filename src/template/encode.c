@@ -234,6 +234,79 @@ _t1(encode_ints_prec, UInt)(bitstream* restrict_ stream, uint maxprec, UInt* res
   return (uint)(stream_wtell(&s) - offset);
 }
 
+static uint
+_t1(encode_float_prec, UInt)(bitstream* restrict_ stream, uint maxprec, UInt* data, uint size, int* last_e, int emax, int ebits)
+{
+  /* make a copy of bit stream to avoid aliasing */
+  bitstream s = *stream;
+  bitstream_offset offset = stream_wtell(&s);
+  UInt intprec = (uint)(CHAR_BIT * sizeof(UInt));
+  UInt kmin = intprec > maxprec ? intprec - maxprec : 0;
+  int k = 0;
+  uint i,*num,*idx,r=0;
+  uint64 x = 0;
+  
+  for(i = 0; i < size; i++) 
+    data[i] >>= kmin;
+  //initialize 
+  num = (uint *)malloc((size + 1)*sizeof(uint));
+  idx = (uint *)malloc((size + 1)*sizeof(uint));
+  num[0] = 0;
+  idx[0] = size;
+  for(i = 0; i < size && r < intprec - kmin; i++){
+    if(data[size - i - 1] >> r){
+      for(; data[size - i - 1] >> ++r && r < intprec - kmin;)
+        ;
+      k++;
+      num[k] = r;
+      idx[k] = size - i - 1;
+    }
+  }
+  if(!k)      
+    stream_write_bit(&s, 0);
+  else {
+    int diff = emax - *last_e;
+    uint udiff = diff > 0 ? (diff << 1) - 1 :  (-diff) << 1;
+    /* encode common exponent; LSB indicates that exponent is nonzero */
+    if(udiff > 20) {
+      stream_write_bits(&s, 1u, 22);
+      stream_write_bits(&s, emax + ((1 << (ebits - 1)) - 1), ebits);
+    }
+    else {
+      stream_write_bits(&s, 1u, udiff+1);
+      stream_write_bit(&s, 1);
+    }
+    *last_e = emax;
+    
+    stream_write_bits(&s, 0, intprec - num[k] - kmin);
+    stream_write_bit(&s, 1);
+    
+    for(i = 0; i < size - 1 && k > 0; i++) {
+      x = (uint64)(data[i]);
+      stream_write_bits(&s, x, num[k]);
+      if(x >> (num[k] - 1)) {
+        if(idx[k] == i){
+          uint tmp = num[k];
+          stream_write_bits(&s, 0, tmp - num[--k]);
+        }//bit_group reducetion
+        
+        if(k > 0)
+          stream_write_bit(&s, 1);
+      }
+    }
+    if(k > 0) {//Storing the last data,its highest bit absolutely is 1
+      x = (uint64)(data[size-1]);
+      stream_write_bits(&s, x, num[k] - 1);
+    }
+    
+  }
+  free(num);
+  free(idx);
+
+  *stream = s;
+  return (uint)(stream_wtell(&s) - offset);
+}
+
 /* compress sequence of size unsigned integers */
 static uint
 _t1(encode_ints, UInt)(bitstream* restrict_ stream, uint maxbits, uint maxprec, UInt* restrict_ data, uint size)
@@ -248,15 +321,32 @@ _t1(encode_ints, UInt)(bitstream* restrict_ stream, uint maxbits, uint maxprec, 
   }
   else {
     /* variable-rate path: encode whole bit planes */
-    return _t1(encode_ints_prec, UInt)(stream, maxprec, data, size); 
+    return _t1(encode_ints_prec, UInt)(stream, maxprec, data, size);
+  }
+}
+
+static uint
+_t1(encode_float, UInt)(bitstream* restrict_ stream, uint maxbits, uint maxprec, UInt*  data, uint size, int* last_e, int emax, int ebits)
+{
+  /* use fastest available encoder implementation */
+  if (with_maxbits(maxbits, maxprec, size)) {
+    /* rate constrained path: encode partial bit planes */
+    if (size <= 64)
+      return _t1(encode_few_ints, UInt)(stream, maxbits, maxprec, data, size); /* 1D, 2D, 3D blocks */
+    else
+      return _t1(encode_many_ints, UInt)(stream, maxbits, maxprec, data, size); /* 4D blocks */
+  }
+  else {
+    /* variable-rate path: encode whole bit planes */
+      return _t1(encode_float_prec, UInt)(stream, maxprec, data, size, last_e, emax, ebits);
   }
 }
 
 /* encode block of integers */
-static uint
-_t2(encode_block, Int, DIMS)(bitstream* stream, uint minbits, uint maxbits, uint maxprec, Int* iblock)
+__attribute__((unused)) static uint
+_t2(encode_block, Int, DIMS)(bitstream* stream, int minbits, int maxbits, int maxprec, Int* iblock)
 {
-  uint bits;
+  int bits;
   cache_align_(UInt ublock[BLOCK_SIZE]);
   /* perform decorrelating transform */
   _t2(fwd_xform, Int, DIMS)(iblock);
@@ -268,6 +358,30 @@ _t2(encode_block, Int, DIMS)(bitstream* stream, uint minbits, uint maxbits, uint
   _t1(fwd_order, Int)(ublock, iblock, PERM, BLOCK_SIZE);
   /* encode integer coefficients */
   bits = _t1(encode_ints, UInt)(stream, maxbits, maxprec, ublock, BLOCK_SIZE);
+  /* write at least minbits bits by padding with zeros */
+  if (bits < minbits) {
+    stream_pad(stream, minbits - bits);
+    bits = minbits;
+  }
+  return bits;
+}
+
+/* encode block of integers */
+__attribute__((unused)) static uint
+_t2(encode_block, Fint, DIMS)(bitstream* stream, int minbits, int maxbits, int maxprec, Int* iblock, int* last_e, int emax, int ebits)
+{
+  int bits;
+  cache_align_(UInt ublock[BLOCK_SIZE]);
+  /* perform decorrelating transform */
+  _t2(fwd_xform, Int, DIMS)(iblock);
+#if ZFP_ROUNDING_MODE == ZFP_ROUND_FIRST
+  /* bias values to achieve proper rounding */
+  _t1(fwd_round, Int)(iblock, BLOCK_SIZE, maxprec);
+#endif
+  /* reorder signed coefficients and convert to unsigned integer */
+  _t1(fwd_order, Int)(ublock, iblock, PERM, BLOCK_SIZE);
+  /* encode integer coefficients */ 
+  bits = _t1(encode_float, UInt)(stream, maxbits, maxprec, ublock, BLOCK_SIZE, last_e, emax, ebits);  
   /* write at least minbits bits by padding with zeros */
   if (bits < minbits) {
     stream_pad(stream, minbits - bits);
